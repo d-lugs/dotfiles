@@ -8,6 +8,15 @@ git clone -q https://github.com/d-lugs/dotfiles.git $path
 # go through each dotfile in repo
 filelist=$(find $path/dotfiles | cut -d'/' -f5- | grep -vP "^(.git/|README.md|setup.sh)$")
 
+# install nvim config if nvim is installed, otherwise fall back to vimrc
+if command -v nvim >/dev/null 2>&1; then
+    echo "nvim found, using nvim config."
+    filelist=$(echo "$filelist" | grep -vP "^\.vimrc$")
+else
+    echo "nvim not found, using vimrc."
+    filelist=$(echo "$filelist" | grep -vP "^(\.nvimrc|\.config/nvim(/.*)?)$")
+fi
+
 # print diff, get user confirmation before writing
 write_file(){
     diff $path/dotfiles/$file ~/$file 2>/dev/null
