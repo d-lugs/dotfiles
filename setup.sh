@@ -17,6 +17,12 @@ else
     filelist=$(echo "$filelist" | grep -vP "^(\.nvimrc|\.config/nvim(/.*)?)$")
 fi
 
+# skip tmux config if tmux is not installed
+if ! command -v tmux >/dev/null 2>&1; then
+    echo "tmux not found, skipping .tmux.conf."
+    filelist=$(echo "$filelist" | grep -vP "^\.tmux\.conf$")
+fi
+
 # print diff, get user confirmation before writing
 write_file(){
     diff $path/dotfiles/$file ~/$file 2>/dev/null
